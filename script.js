@@ -64,6 +64,11 @@ const CATEGORY_ICONS = {
     "Espanha": '<img src="https://flagcdn.io/flags/4x3/es.svg" alt="Espanha">',
     "Itália": '<img src="https://flagcdn.io/flags/4x3/it.svg" alt="Italia">',
     "Suiça": '<img src="https://flagcdn.io/flags/4x3/ch.svg" alt="Suica">',
+    "África do Sul": '<img src="https://flagcdn.io/flags/4x3/za.svg" alt="Africa do Sul">',
+    "Bósnia e Herzegovina": '<img src="https://flagcdn.io/flags/4x3/ba.svg" alt="Bosnia e Herzegovina">',
+    "Bulgária": '<img src="https://flagcdn.io/flags/4x3/bg.svg" alt="Bulgaria">',
+    "Índia": '<img src="https://flagcdn.io/flags/4x3/in.svg" alt="India">',
+    "Ucrânia": '<img src="https://flagcdn.io/flags/4x3/ua.svg" alt="Ucrania">',
     "Disney": "🏰",
     "Outras": "🌎"
 };
