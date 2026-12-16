@@ -1521,20 +1521,26 @@ body.modal-open {
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
 }
 
 .modal-datetime {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
     color: var(--text-secondary);
     font-size: 13px;
     font-weight: 600;
     letter-spacing: 0.2px;
+    font-variant-numeric: tabular-nums;
 }
 
 .modal-top-actions {
     display: flex;
     align-items: center;
     gap: 10px;
+    flex-shrink: 0;
 }
 
 .modal-icon-btn {
@@ -2058,7 +2064,15 @@ body.modal-open {
     }
 
     .modal-datetime {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
         font-size: 12px;
+        line-height: 1.2;
+    }
+
+    .modal-datetime-sep {
+        display: none;
     }
 
     .modal-top-actions {

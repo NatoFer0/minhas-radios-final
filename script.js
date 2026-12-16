@@ -851,7 +851,7 @@ function updateModalDateTime() {
         second: "2-digit"
     });
 
-    modalDateTime.textContent = `${datePart} • ${timePart}`;
+    modalDateTime.innerHTML = `<span class="modal-date">${datePart}</span><span class="modal-datetime-sep" aria-hidden="true">•</span><span class="modal-time">${timePart}</span>`;
 }
 
 function startModalClock() {
