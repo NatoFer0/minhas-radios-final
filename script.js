@@ -5,6 +5,9 @@
 const PLAYLIST_URL =
     "https://gist.githubusercontent.com/NatoFer0/c5174eb31972b0fddbb5e4bb460f0bc2/raw/radios.m3u";
 
+const RECORDER_WORKER_URL =
+    "https://radios-rec.renatofernandes-2010.workers.dev";
+
 const STORAGE_KEYS = {
     THEME: "minhasRadios_tema",
     RECENT: "minhasRadios_ouvidasRecentemente",
@@ -129,6 +132,7 @@ const modalStationName = document.getElementById("modalStationName");
 const modalStationCategory = document.getElementById("modalStationCategory");
 const modalFavoriteButton = document.getElementById("modalFavoriteButton");
 const modalStatus = document.getElementById("modalStatus");
+const modalRecordTimer = document.getElementById("modalRecordTimer");
 const modalPrevButton = document.getElementById("modalPrevButton");
 const modalPlayPauseButton = document.getElementById("modalPlayPauseButton");
 const modalNextButton = document.getElementById("modalNextButton");
@@ -1498,6 +1502,9 @@ document.addEventListener("visibilitychange", () => {
     } else {
         checkListeningRequirement();
         checkSleepTimer();
+        if (isRecording) {
+            updateRecordElapsedUI();
+        }
     }
 });
 
@@ -2199,6 +2206,10 @@ window.addEventListener("online", () => {
 
 async function playRadio(radio) {
     try {
+        if (isRecording || isRecordingConnecting) {
+            stopRecording();
+        }
+
         clearReconnectTimer();
         stopListeningCounter();
         stopTimeTracking();
@@ -2246,9 +2257,8 @@ function stopRadio(statusMessage = "Escolha uma rádio para começar.") {
     reconnectAttempts = 0;
     clearReconnectTimer();
     clearSleepTimer();
-    if (recordNoticeTimer !== null) {
-        clearTimeout(recordNoticeTimer);
-        recordNoticeTimer = null;
+    if (isRecording || isRecordingConnecting) {
+        stopRecording();
     }
 
     audioPlayer.pause();
@@ -2339,29 +2349,316 @@ if (modalPlayPauseButton) {
 }
 
 /* ==========================================
-   GRAVAÇÃO DE ÁUDIO (REC — BASE PARA WORKER)
+   GRAVAÇÃO DE ÁUDIO (REC — CLOUDFLARE WORKER)
 ========================================== */
 
-let recordNoticeTimer = null;
+let isRecording = false;
+let isRecordingConnecting = false;
+let activeRecordingSession = null;
+let recordingStartTime = null;
+let recordingClockInterval = null;
+let recordingFinishBlinkTimer = null;
+let recordingErrorTimer = null;
 
-function handleRecordButtonClick() {
+function formatRecordElapsed(totalSeconds) {
+    const safeSeconds = Math.max(0, Math.floor(totalSeconds));
+    const hours = Math.floor(safeSeconds / 3600);
+    const minutes = Math.floor((safeSeconds % 3600) / 60);
+    const seconds = safeSeconds % 60;
+
+    if (hours > 0) {
+        return `${hours}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+    }
+
+    return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+}
+
+function getAudioExtensionFromMime(mimeType) {
+    const cleanMime = String(mimeType || "").split(";")[0].trim().toLowerCase();
+
+    if (cleanMime.includes("aac")) return "aac";
+    if (cleanMime.includes("mp4") || cleanMime.includes("m4a")) return "m4a";
+    if (cleanMime.includes("ogg")) return "ogg";
+    if (cleanMime.includes("flac")) return "flac";
+    if (cleanMime.includes("wav")) return "wav";
+    return "mp3";
+}
+
+function buildRecordingFilename(radioName, mimeType) {
+    const slug = String(radioName || "radio")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "") || "radio";
+
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, "0");
+    const mm = String(now.getMinutes()).padStart(2, "0");
+    const ss = String(now.getSeconds()).padStart(2, "0");
+    const ext = getAudioExtensionFromMime(mimeType);
+
+    return `${slug}_${hh}-${mm}-${ss}.${ext}`;
+}
+
+function triggerRecordingDownload(chunks, mimeType, radioName) {
+    if (!Array.isArray(chunks) || !chunks.length) return false;
+
+    const cleanMime = String(mimeType || "audio/mpeg").split(";")[0].trim() || "audio/mpeg";
+    const blob = new Blob(chunks, { type: cleanMime });
+    if (blob.size === 0) return false;
+
+    const objectUrl = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = objectUrl;
+    link.download = buildRecordingFilename(radioName, cleanMime);
+    link.style.display = "none";
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    // Pequeno atraso antes de revogar para garantir download íntegro no Chrome/PWA mobile
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 15000);
+    return true;
+}
+
+function clearRecordingVisualTimers() {
+    if (recordingClockInterval !== null) {
+        clearInterval(recordingClockInterval);
+        recordingClockInterval = null;
+    }
+
+    if (recordingFinishBlinkTimer !== null) {
+        clearTimeout(recordingFinishBlinkTimer);
+        recordingFinishBlinkTimer = null;
+    }
+
+    if (recordingErrorTimer !== null) {
+        clearTimeout(recordingErrorTimer);
+        recordingErrorTimer = null;
+    }
+}
+
+function resetRecordTimerUI() {
+    if (!modalRecordTimer) return;
+    modalRecordTimer.className = "modal-record-timer";
+    modalRecordTimer.innerHTML = "";
+}
+
+function updateRecordButtonUI(recording, connecting = false) {
+    if (!modalRecordButton) return;
+
+    modalRecordButton.classList.toggle("recording", recording);
+    modalRecordButton.classList.toggle("connecting", connecting && !recording);
+
+    let label = "Gravar trecho da rádio";
+    if (recording) {
+        label = "Parar gravação";
+    } else if (connecting) {
+        label = "Cancelar gravação";
+    }
+
+    modalRecordButton.setAttribute("aria-label", label);
+    modalRecordButton.setAttribute("title", label);
+}
+
+function updateRecordElapsedUI() {
+    if (!modalRecordTimer || !isRecording || recordingStartTime === null) return;
+
+    const elapsedSeconds = (Date.now() - recordingStartTime) / 1000;
+    const formatted = formatRecordElapsed(elapsedSeconds);
+
+    modalRecordTimer.className = "modal-record-timer visible";
+    modalRecordTimer.innerHTML = `<span class="rec-timer-dot" aria-hidden="true"></span><span>${formatted}</span>`;
+}
+
+function showRecordError(message) {
+    clearRecordingVisualTimers();
+    if (!modalRecordTimer) return;
+
+    modalRecordTimer.className = "modal-record-timer visible error";
+    modalRecordTimer.textContent = message;
+
+    recordingErrorTimer = setTimeout(() => {
+        recordingErrorTimer = null;
+        if (!isRecording && !isRecordingConnecting) {
+            resetRecordTimerUI();
+        }
+    }, 3500);
+}
+
+function blinkAndHideRecordTimer(finalTimeText) {
+    clearRecordingVisualTimers();
+    if (!modalRecordTimer) return;
+
+    modalRecordTimer.className = "modal-record-timer";
+    modalRecordTimer.textContent = finalTimeText;
+
+    // Força reflow para reiniciar a animação de 3 piscas em gravações consecutivas
+    void modalRecordTimer.offsetWidth;
+    modalRecordTimer.className = "modal-record-timer visible blinking";
+
+    recordingFinishBlinkTimer = setTimeout(() => {
+        recordingFinishBlinkTimer = null;
+        if (!isRecording && !isRecordingConnecting) {
+            resetRecordTimerUI();
+        }
+    }, 1150);
+}
+
+async function startRecording() {
     if (!currentRadio) {
-        setPlayerStatusText("Escolha uma rádio primeiro.");
+        showRecordError("Escolha uma rádio primeiro.");
         return;
     }
 
-    if (recordNoticeTimer !== null) {
-        clearTimeout(recordNoticeTimer);
+    if (isRecording || isRecordingConnecting) return;
+
+    clearRecordingVisualTimers();
+
+    const session = {
+        radio: currentRadio,
+        controller: new AbortController(),
+        chunks: [],
+        mimeType: "audio/mpeg",
+        started: false,
+        userStopped: false,
+        startTime: null
+    };
+
+    activeRecordingSession = session;
+    isRecordingConnecting = true;
+    isRecording = false;
+    recordingStartTime = null;
+
+    updateRecordButtonUI(false, true);
+
+    if (modalRecordTimer) {
+        modalRecordTimer.className = "modal-record-timer visible connecting";
+        modalRecordTimer.textContent = "Conectando gravação...";
     }
 
-    setPlayerStatusText("Gravação pronta para integração com Worker.");
+    let errorMessage = null;
 
-    recordNoticeTimer = setTimeout(() => {
-        recordNoticeTimer = null;
-        if (currentRadio && !audioPlayer.paused) {
-            setPlayerStatusHTML(LIVE_BADGE_HTML);
+    try {
+        const proxyUrl = `${RECORDER_WORKER_URL}/?url=${encodeURIComponent(session.radio.url)}`;
+        const response = await fetch(proxyUrl, {
+            method: "GET",
+            signal: session.controller.signal,
+            cache: "no-store"
+        });
+
+        if (!response.ok) {
+            let serverMsg = `Não foi possível gravar (${response.status}).`;
+            try {
+                const payload = await response.json();
+                if (payload && payload.error) {
+                    serverMsg = payload.error;
+                }
+            } catch (_) {
+                // Ignora caso a resposta de erro não seja JSON
+            }
+            throw new Error(serverMsg);
         }
-    }, 2500);
+
+        if (!response.body) {
+            throw new Error("Seu navegador não suporta captura deste stream.");
+        }
+
+        const headerMime = response.headers.get("Content-Type");
+        if (headerMime) {
+            session.mimeType = headerMime.split(";")[0].trim().toLowerCase() || "audio/mpeg";
+        }
+
+        if (session.userStopped) {
+            return;
+        }
+
+        session.started = true;
+        session.startTime = Date.now();
+
+        if (activeRecordingSession === session) {
+            isRecordingConnecting = false;
+            isRecording = true;
+            recordingStartTime = session.startTime;
+            updateRecordButtonUI(true, false);
+            updateRecordElapsedUI();
+            recordingClockInterval = setInterval(updateRecordElapsedUI, 250);
+        }
+
+        const reader = response.body.getReader();
+
+        while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            if (value && value.byteLength > 0) {
+                session.chunks.push(value);
+            }
+        }
+    } catch (error) {
+        const isAbort = error && (error.name === "AbortError" || session.userStopped);
+        if (!isAbort) {
+            console.error("Erro na gravação:", error);
+            errorMessage = (error && error.message)
+                ? error.message
+                : "Falha ao gravar o stream da rádio.";
+        }
+    } finally {
+        const isCurrentSession = activeRecordingSession === session;
+
+        if (isCurrentSession) {
+            activeRecordingSession = null;
+            isRecording = false;
+            isRecordingConnecting = false;
+            recordingStartTime = null;
+            clearRecordingVisualTimers();
+            updateRecordButtonUI(false, false);
+        }
+
+        const elapsedSeconds = session.startTime
+            ? Math.floor((Date.now() - session.startTime) / 1000)
+            : 0;
+
+        const saved = session.started
+            ? triggerRecordingDownload(session.chunks, session.mimeType, session.radio.name)
+            : false;
+
+        if (isCurrentSession) {
+            if (saved) {
+                blinkAndHideRecordTimer(formatRecordElapsed(elapsedSeconds));
+            } else if (errorMessage) {
+                showRecordError(errorMessage);
+            } else if (session.started && !saved) {
+                showRecordError("Nenhum áudio capturado ainda.");
+            } else {
+                resetRecordTimerUI();
+            }
+        }
+    }
+}
+
+function stopRecording() {
+    if (!activeRecordingSession) return;
+
+    const session = activeRecordingSession;
+    session.userStopped = true;
+    updateRecordButtonUI(false, false);
+
+    try {
+        session.controller.abort();
+    } catch (error) {
+        console.warn("Erro ao encerrar gravação:", error);
+    }
+}
+
+function handleRecordButtonClick() {
+    if (isRecording || isRecordingConnecting) {
+        stopRecording();
+        return;
+    }
+
+    startRecording();
 }
 
 if (modalRecordButton) {
