@@ -3,10 +3,10 @@
 ================================ */
 
 :root {
-    --bg: #080b12;
-    --bg-secondary: #0e131d;
-    --card: #151c28;
-    --card-hover: #1c2534;
+    --bg: #17213f;
+    --bg-secondary: #121a33;
+    --card: #1d284a;
+    --card-hover: #243159;
 
     --accent: #7c5cff;
     --accent-light: #9b82ff;
@@ -14,17 +14,13 @@
 
     --text: #f5f7fb;
     --text-secondary: #a4adbd;
-    --text-muted: #697386;
+    --text-muted: #7a869e;
 
-    --border: rgba(255, 255, 255, 0.08);
+    --border: rgba(255, 255, 255, 0.09);
     --shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
-    --surface: rgba(255, 255, 255, 0.045);
-    --surface-hover: rgba(255, 255, 255, 0.08);
+    --surface: rgba(255, 255, 255, 0.05);
+    --surface-hover: rgba(255, 255, 255, 0.09);
     --badge-bg: rgba(255, 255, 255, 0.14);
-
-    /* Aparência ORIGINAL */
-    --bg-glow-purple: rgba(124, 92, 255, 0.18);
-    --bg-glow-cyan: rgba(0, 212, 255, 0.10);
 }
 
 [data-theme="claro"] {
@@ -49,10 +45,10 @@
 }
 
 [data-theme="eclipse"] {
-    --bg: #34373d;
-    --bg-secondary: #2b2e34;
-    --card: #41454d;
-    --card-hover: #4b5059;
+    --bg: #3a4154;
+    --bg-secondary: #313747;
+    --card: #454d63;
+    --card-hover: #4f5870;
 
     --accent: #8b72ff;
     --accent-light: #a18dff;
@@ -60,7 +56,7 @@
 
     --text: #f2f3f5;
     --text-secondary: #c2c6cd;
-    --text-muted: #949aa4;
+    --text-muted: #98a0b0;
 
     --border: rgba(255, 255, 255, 0.12);
     --shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
@@ -88,9 +84,6 @@
     --surface: rgba(255, 255, 255, 0.045);
     --surface-hover: rgba(255, 255, 255, 0.08);
     --badge-bg: rgba(255, 255, 255, 0.14);
-
-    --bg-glow-purple: transparent;
-    --bg-glow-cyan: transparent;
 }
 
 /* ================================
@@ -111,11 +104,7 @@ body {
     padding-bottom: 120px;
     color: var(--text);
     font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-    background:
-        radial-gradient(circle 3500px at 0% 0%, var(--bg-glow-purple), transparent 100%),
-        radial-gradient(circle 3000px at 100% 0%, var(--bg-glow-cyan), transparent 100%),
-        linear-gradient(180deg, var(--bg) 0%, var(--bg-secondary) 100%);
-    background-repeat: no-repeat;
+    background: var(--bg);
 }
 
 body.modal-open {
@@ -1486,10 +1475,7 @@ body.modal-open {
     z-index: 2000;
     width: 100%;
     height: 100dvh;
-    background:
-        radial-gradient(circle at 15% 10%, var(--bg-glow-purple), transparent 45%),
-        radial-gradient(circle at 85% 15%, var(--bg-glow-cyan), transparent 40%),
-        linear-gradient(180deg, var(--bg) 0%, var(--bg-secondary) 100%);
+    background: var(--bg);
     color: var(--text);
     opacity: 0;
     visibility: hidden;
