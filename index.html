@@ -13,8 +13,8 @@
     <link rel="icon" type="image/png" sizes="192x192" href="imagens/icon-192.png">
     <link rel="apple-touch-icon" href="imagens/icon-192.png">
 
-    <link rel="stylesheet" href="style.css?v=4">
-<script src="script.js?v=4" defer></script>
+    <link rel="stylesheet" href="style.css?v=5">
+    <script src="script.js?v=5" defer></script>
 </head>
 
 <body>
@@ -231,10 +231,10 @@
                     id="playPauseButton"
                     class="play-button"
                     type="button"
-                    aria-label="Reproduzir"
-                    title="Reproduzir"
+                    aria-label="Reproduzir última rádio"
+                    title="Reproduzir última rádio"
                 >
-                    ▶
+                    <svg class="media-icon media-icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19 12z" fill="currentColor"/></svg>
                 </button>
 
             </div>
@@ -247,7 +247,7 @@
                     aria-label="Mutar"
                     title="Mutar"
                 >
-                    🔊
+                    <svg class="media-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.8L13 5v14l-5.2-4.5H4z" fill="currentColor"/><path d="M15.8 8.8a4.8 4.8 0 0 1 0 6.4M18.4 6.2a8.4 8.4 0 0 1 0 11.6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>
                 </button>
 
                 <input
@@ -402,7 +402,7 @@
                         aria-label="Rádio anterior"
                         title="Rádio anterior"
                     >
-                        ⏮
+                        <svg class="media-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="6" width="2.4" height="12" rx="0.8" fill="currentColor"/><path d="M18.5 6.2v11.6L8.8 12z" fill="currentColor"/></svg>
                     </button>
 
                     <button
@@ -412,7 +412,7 @@
                         aria-label="Reproduzir"
                         title="Reproduzir"
                     >
-                        ▶
+                        <svg class="media-icon media-icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19 12z" fill="currentColor"/></svg>
                     </button>
 
                     <button
@@ -422,21 +422,32 @@
                         aria-label="Próxima rádio"
                         title="Próxima rádio"
                     >
-                        ⏭
+                        <svg class="media-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 6.2v11.6L15.2 12z" fill="currentColor"/><rect x="16.1" y="6" width="2.4" height="12" rx="0.8" fill="currentColor"/></svg>
                     </button>
                 </div>
 
-                <div class="volume-control modal-volume-control">
-
+                <div class="modal-utility-controls">
                     <button
-                        id="modalMuteButton"
-                        class="modal-mute-btn"
+                        id="modalRecordButton"
+                        class="modal-rec-button"
                         type="button"
-                        aria-label="Mutar"
-                        title="Mutar"
+                        aria-label="Gravar trecho da rádio"
+                        title="Gravar trecho da rádio"
                     >
-                        🔊
+                        <svg class="media-icon media-icon-rec" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6" fill="currentColor"/></svg>
                     </button>
+
+                    <div class="volume-control modal-volume-control">
+
+                        <button
+                            id="modalMuteButton"
+                            class="modal-mute-btn"
+                            type="button"
+                            aria-label="Mutar"
+                            title="Mutar"
+                        >
+                            <svg class="media-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.8L13 5v14l-5.2-4.5H4z" fill="currentColor"/><path d="M15.8 8.8a4.8 4.8 0 0 1 0 6.4M18.4 6.2a8.4 8.4 0 0 1 0 11.6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>
+                        </button>
 
                     <input
                         id="modalVolumeControl"
@@ -448,13 +459,14 @@
                         aria-label="Volume"
                     >
 
-                    <span
-                        id="modalVolumeValue"
-                        class="volume-value"
-                    >
-                        80
-                    </span>
+                        <span
+                            id="modalVolumeValue"
+                            class="volume-value"
+                        >
+                            80
+                        </span>
 
+                    </div>
                 </div>
 
             </div>

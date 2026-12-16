@@ -64,11 +64,6 @@ const CATEGORY_ICONS = {
     "Espanha": '<img src="https://flagcdn.io/flags/4x3/es.svg" alt="Espanha">',
     "Itália": '<img src="https://flagcdn.io/flags/4x3/it.svg" alt="Italia">',
     "Suiça": '<img src="https://flagcdn.io/flags/4x3/ch.svg" alt="Suica">',
-    "África do Sul": '<img src="https://flagcdn.io/flags/4x3/za.svg" alt="Africa do Sul">',
-    "Bósnia e Herzegovina": '<img src="https://flagcdn.io/flags/4x3/ba.svg" alt="Bosnia e Herzegovina">',
-    "Bulgária": '<img src="https://flagcdn.io/flags/4x3/bg.svg" alt="Bulgaria">',
-    "Índia": '<img src="https://flagcdn.io/flags/4x3/in.svg" alt="India">',
-    "Ucrânia": '<img src="https://flagcdn.io/flags/4x3/ua.svg" alt="Ucrania">',
     "Disney": "🏰",
     "Outras": "🌎"
 };
@@ -79,6 +74,17 @@ const LIVE_BADGE_HTML = `
         AO VIVO
     </span>
 `;
+
+const MEDIA_ICONS = {
+    play: `<svg class="media-icon media-icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19 12z" fill="currentColor"/></svg>`,
+    stop: `<svg class="media-icon media-icon-stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="1.2" fill="currentColor"/></svg>`,
+    loading: `<svg class="media-icon media-icon-spinner" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="34 18"/></svg>`,
+    prev: `<svg class="media-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="6" width="2.4" height="12" rx="0.8" fill="currentColor"/><path d="M18.5 6.2v11.6L8.8 12z" fill="currentColor"/></svg>`,
+    next: `<svg class="media-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 6.2v11.6L15.2 12z" fill="currentColor"/><rect x="16.1" y="6" width="2.4" height="12" rx="0.8" fill="currentColor"/></svg>`,
+    record: `<svg class="media-icon media-icon-rec" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6" fill="currentColor"/></svg>`,
+    volumeOn: `<svg class="media-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.8L13 5v14l-5.2-4.5H4z" fill="currentColor"/><path d="M15.8 8.8a4.8 4.8 0 0 1 0 6.4M18.4 6.2a8.4 8.4 0 0 1 0 11.6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>`,
+    volumeMuted: `<svg class="media-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.8L13 5v14l-5.2-4.5H4z" fill="currentColor"/><path d="M16 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>`
+};
 
 /* ==========================================
    ELEMENTOS DO DOM
@@ -126,6 +132,7 @@ const modalStatus = document.getElementById("modalStatus");
 const modalPrevButton = document.getElementById("modalPrevButton");
 const modalPlayPauseButton = document.getElementById("modalPlayPauseButton");
 const modalNextButton = document.getElementById("modalNextButton");
+const modalRecordButton = document.getElementById("modalRecordButton");
 const modalMuteButton = document.getElementById("modalMuteButton");
 const modalVolumeControl = document.getElementById("modalVolumeControl");
 const modalVolumeValue = document.getElementById("modalVolumeValue");
@@ -730,10 +737,28 @@ function setPlayerStatusHTML(html) {
     }
 }
 
-function setPlayPauseIcon(icon) {
-    playPauseButton.textContent = icon;
+function setPlayPauseIcon(state) {
+    let iconKey = "play";
+    let label = currentRadio ? "Reproduzir" : "Reproduzir última rádio";
+
+    if (state === "stop" || state === "⏹") {
+        iconKey = "stop";
+        label = "Parar";
+    } else if (state === "loading" || state === "⏳") {
+        iconKey = "loading";
+        label = "Conectando...";
+    }
+
+    const svg = MEDIA_ICONS[iconKey];
+
+    playPauseButton.innerHTML = svg;
+    playPauseButton.setAttribute("aria-label", label);
+    playPauseButton.setAttribute("title", label);
+
     if (modalPlayPauseButton) {
-        modalPlayPauseButton.textContent = icon;
+        modalPlayPauseButton.innerHTML = svg;
+        modalPlayPauseButton.setAttribute("aria-label", label);
+        modalPlayPauseButton.setAttribute("title", label);
     }
 }
 
@@ -1506,7 +1531,7 @@ function renderPopularDropdown() {
                 <span class="recent-item-name">${escapeHTML(radio.name)}</span>
                 <span class="recent-item-category">${radio.count} ${listenLabel}</span>
             </span>
-            <span class="recent-item-play">▶</span>
+            <span class="recent-item-play">${MEDIA_ICONS.play}</span>
         `;
 
         item.addEventListener("click", event => {
@@ -1548,7 +1573,7 @@ function renderTimeDropdown() {
                 <span class="recent-item-name">${escapeHTML(radio.name)}</span>
                 <span class="recent-item-category">${formatTime(radio.seconds)}</span>
             </span>
-            <span class="recent-item-play">▶</span>
+            <span class="recent-item-play">${MEDIA_ICONS.play}</span>
         `;
 
         item.addEventListener("click", event => {
@@ -1588,7 +1613,7 @@ function renderRecentDropdown() {
             <span class="recent-item-info">
                 <span class="recent-item-name">${escapeHTML(radio.name)}</span>
             </span>
-            <span class="recent-item-play">▶</span>
+            <span class="recent-item-play">${MEDIA_ICONS.play}</span>
         `;
 
         item.addEventListener("click", event => {
@@ -1921,9 +1946,10 @@ function createRadioCard(radio, categoryKey) {
         <button
             class="radio-play"
             type="button"
-            title="Tocar rádio"
+            title="${isPlaying ? "Parar rádio" : "Tocar rádio"}"
+            aria-label="${isPlaying ? "Parar rádio" : "Tocar rádio"}"
         >
-            ${isPlaying ? "⏹" : "▶"}
+            ${isPlaying ? MEDIA_ICONS.stop : MEDIA_ICONS.play}
         </button>
     `;
 
@@ -2072,7 +2098,10 @@ function updateActiveCards() {
 
         const playBtn = card.querySelector(".radio-play");
         if (playBtn) {
-            playBtn.textContent = isPlaying ? "⏹" : "▶";
+            playBtn.innerHTML = isPlaying ? MEDIA_ICONS.stop : MEDIA_ICONS.play;
+            const btnLabel = isPlaying ? "Parar rádio" : "Tocar rádio";
+            playBtn.title = btnLabel;
+            playBtn.setAttribute("aria-label", btnLabel);
         }
 
         const existingBadge = card.querySelector(".radio-live");
@@ -2112,14 +2141,14 @@ function scheduleReconnect() {
     clearReconnectTimer();
 
     if (reconnectAttempts >= RECONNECT_MAX_ATTEMPTS) {
-        setPlayPauseIcon("▶");
+        setPlayPauseIcon("play");
         setPlayerStatusText("Sinal perdido. Toque em ▶ para reconectar.");
         updateActiveCards();
         return;
     }
 
     reconnectAttempts += 1;
-    setPlayPauseIcon("⏳");
+    setPlayPauseIcon("loading");
     setPlayerStatusText(`Sinal perdido. Reconectando (${reconnectAttempts}/${RECONNECT_MAX_ATTEMPTS})...`);
     updateActiveCards();
 
@@ -2134,7 +2163,7 @@ async function attemptReconnect() {
 
     try {
         setPlayerStatusText(`Reconectando (${reconnectAttempts}/${RECONNECT_MAX_ATTEMPTS})...`);
-        setPlayPauseIcon("⏳");
+        setPlayPauseIcon("loading");
 
         audioPlayer.src = currentRadio.url;
         audioPlayer.load();
@@ -2144,7 +2173,7 @@ async function attemptReconnect() {
         startListeningCounter(currentRadio);
         startTimeTracking(currentRadio);
 
-        setPlayPauseIcon("⏹");
+        setPlayPauseIcon("stop");
         setPlayerStatusHTML(LIVE_BADGE_HTML);
         updateActiveCards();
     } catch (error) {
@@ -2182,7 +2211,7 @@ async function playRadio(radio) {
         currentStation.textContent = radio.name;
         renderStationIcon(playerStationIcon, radio, "🎵");
         setPlayerStatusText("Conectando...");
-        setPlayPauseIcon("⏳");
+        setPlayPauseIcon("loading");
         openPlayerModal();
         updateActiveCards();
 
@@ -2196,7 +2225,7 @@ async function playRadio(radio) {
         startListeningCounter(radio);
         startTimeTracking(radio);
 
-        setPlayPauseIcon("⏹");
+        setPlayPauseIcon("stop");
         setPlayerStatusHTML(LIVE_BADGE_HTML);
 
         updateActiveCards();
@@ -2204,7 +2233,7 @@ async function playRadio(radio) {
         console.error("Erro ao reproduzir:", error);
 
         shouldBePlaying = false;
-        setPlayPauseIcon("▶");
+        setPlayPauseIcon("play");
         setPlayerStatusText("Não foi possível reproduzir esta rádio no navegador.");
 
         updateActiveCards();
@@ -2217,6 +2246,10 @@ function stopRadio(statusMessage = "Escolha uma rádio para começar.") {
     reconnectAttempts = 0;
     clearReconnectTimer();
     clearSleepTimer();
+    if (recordNoticeTimer !== null) {
+        clearTimeout(recordNoticeTimer);
+        recordNoticeTimer = null;
+    }
 
     audioPlayer.pause();
     stopListeningCounter();
@@ -2228,7 +2261,7 @@ function stopRadio(statusMessage = "Escolha uma rádio para começar.") {
     currentRadio = null;
     currentStation.textContent = "Nenhuma rádio selecionada";
     renderStationIcon(playerStationIcon, null, "🎵");
-    setPlayPauseIcon("▶");
+    setPlayPauseIcon("play");
     setPlayerStatusText(statusMessage);
     syncModalWithRadio(null);
     closePlayerModal();
@@ -2236,8 +2269,30 @@ function stopRadio(statusMessage = "Escolha uma rádio para começar.") {
     updateActiveCards();
 }
 
+function getLastPlayedRadio() {
+    if (!recentRadios.length || !radios.length) return null;
+
+    for (const item of recentRadios) {
+        const found = radios.find(r => r.url === item.url);
+        if (found) return found;
+    }
+
+    return null;
+}
+
 async function handlePlayPauseToggle() {
     if (!currentRadio) {
+        if (!radios.length) {
+            setPlayerStatusText("Aguarde o carregamento das rádios...");
+            return;
+        }
+
+        const lastPlayed = getLastPlayedRadio();
+        if (lastPlayed) {
+            playRadio(lastPlayed);
+            return;
+        }
+
         setPlayerStatusText("Escolha uma rádio primeiro.");
         return;
     }
@@ -2253,7 +2308,7 @@ async function handlePlayPauseToggle() {
         reconnectAttempts = 0;
 
         setPlayerStatusText("Conectando...");
-        setPlayPauseIcon("⏳");
+        setPlayPauseIcon("loading");
 
         audioPlayer.src = currentRadio.url;
         audioPlayer.load();
@@ -2264,14 +2319,14 @@ async function handlePlayPauseToggle() {
         startListeningCounter(currentRadio);
         startTimeTracking(currentRadio);
 
-        setPlayPauseIcon("⏹");
+        setPlayPauseIcon("stop");
         setPlayerStatusHTML(LIVE_BADGE_HTML);
 
         updateActiveCards();
     } catch (error) {
         console.error("Erro ao iniciar rádio:", error);
         shouldBePlaying = false;
-        setPlayPauseIcon("▶");
+        setPlayPauseIcon("play");
         setPlayerStatusText("Não foi possível iniciar a rádio.");
         updateActiveCards();
     }
@@ -2281,6 +2336,36 @@ playPauseButton.addEventListener("click", handlePlayPauseToggle);
 
 if (modalPlayPauseButton) {
     modalPlayPauseButton.addEventListener("click", handlePlayPauseToggle);
+}
+
+/* ==========================================
+   GRAVAÇÃO DE ÁUDIO (REC — BASE PARA WORKER)
+========================================== */
+
+let recordNoticeTimer = null;
+
+function handleRecordButtonClick() {
+    if (!currentRadio) {
+        setPlayerStatusText("Escolha uma rádio primeiro.");
+        return;
+    }
+
+    if (recordNoticeTimer !== null) {
+        clearTimeout(recordNoticeTimer);
+    }
+
+    setPlayerStatusText("Gravação pronta para integração com Worker.");
+
+    recordNoticeTimer = setTimeout(() => {
+        recordNoticeTimer = null;
+        if (currentRadio && !audioPlayer.paused) {
+            setPlayerStatusHTML(LIVE_BADGE_HTML);
+        }
+    }, 2500);
+}
+
+if (modalRecordButton) {
+    modalRecordButton.addEventListener("click", handleRecordButtonClick);
 }
 
 /* ==========================================
@@ -2306,19 +2391,19 @@ function applyVolume(volume, persist = true) {
         saveToStorage(STORAGE_KEYS.VOLUME, clampedVolume);
     }
 
-    const icon = clampedVolume > 0 ? "🔊" : "🔇";
+    const icon = clampedVolume > 0 ? MEDIA_ICONS.volumeOn : MEDIA_ICONS.volumeMuted;
     const label = clampedVolume > 0 ? "Mutar" : "Ativar som";
 
     if (clampedVolume > 0) {
         previousVolume = clampedVolume;
     }
 
-    muteButton.textContent = icon;
+    muteButton.innerHTML = icon;
     muteButton.setAttribute("aria-label", label);
     muteButton.setAttribute("title", label);
 
     if (modalMuteButton) {
-        modalMuteButton.textContent = icon;
+        modalMuteButton.innerHTML = icon;
         modalMuteButton.setAttribute("aria-label", label);
         modalMuteButton.setAttribute("title", label);
     }
@@ -2441,7 +2526,7 @@ audioPlayer.addEventListener("playing", () => {
     clearReconnectTimer();
     reconnectAttempts = 0;
     hasPlayedSuccessfully = true;
-    setPlayPauseIcon("⏹");
+    setPlayPauseIcon("stop");
     setPlayerStatusHTML(LIVE_BADGE_HTML);
     updateActiveCards();
 });
@@ -2464,7 +2549,7 @@ audioPlayer.addEventListener("error", () => {
         return;
     }
 
-    setPlayPauseIcon("▶");
+    setPlayPauseIcon("play");
     setPlayerStatusText("Erro ao acessar o stream. Toque em ▶ para tentar novamente.");
     updateActiveCards();
 });
