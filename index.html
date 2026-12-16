@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="googlebot" content="noindex, nofollow">
+
+    <title>Minhas Rádios</title>
+
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#080b12">
+    <link rel="icon" type="image/png" sizes="192x192" href="imagens/icon-192.png">
+    <link rel="apple-touch-icon" href="imagens/icon-192.png">
+
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+
+<body>
+
+    <header class="site-header">
+
+        <button
+            id="themeButton"
+            class="theme-button"
+            type="button"
+            aria-label="Mudar tema"
+            title="Mudar tema"
+        >
+            ☀️
+        </button>
+
+        <button
+            id="randomButton"
+            class="theme-button random-button"
+            type="button"
+            aria-label="Tocar rádio aleatória"
+            title="Tocar rádio aleatória"
+        >
+            🎲
+        </button>
+
+        <div class="brand">
+            <div class="brand-icon" aria-hidden="true">📻</div>
+
+            <div>
+                <h1>Minhas Rádios</h1>
+                <p>Sua coleção de rádios online</p>
+            </div>
+        </div>
+
+        <nav class="view-tabs" role="tablist" aria-label="Visualização das rádios">
+            <button
+                id="tabPrincipal"
+                class="view-tab active"
+                type="button"
+                role="tab"
+                data-tab="principal"
+                aria-selected="true"
+            >
+                <span aria-hidden="true">📻</span>
+                <span>Principal</span>
+            </button>
+
+            <button
+                id="tabGrupos"
+                class="view-tab"
+                type="button"
+                role="tab"
+                data-tab="grupos"
+                aria-selected="false"
+            >
+                <span aria-hidden="true">📁</span>
+                <span>Grupos</span>
+                <span id="groupsTabCount" class="view-tab-count" hidden>0</span>
+            </button>
+        </nav>
+
+        <div class="search-box">
+            <span aria-hidden="true">🔎</span>
+
+            <input
+                type="search"
+                id="searchInput"
+                placeholder="Buscar uma rádio..."
+                aria-label="Buscar uma rádio"
+                autocomplete="off"
+            >
+        </div>
+
+        <div class="toolbar">
+
+            <div class="popular-box">
+
+                <button
+                    id="popularButton"
+                    class="popular-button"
+                    type="button"
+                    aria-expanded="false"
+                    aria-haspopup="true"
+                    aria-controls="popularDropdown"
+                >
+                    <span aria-hidden="true">🔥</span>
+                    <span>Mais ouvidas</span>
+                </button>
+
+                <div
+                    id="popularDropdown"
+                    class="popular-dropdown"
+                ></div>
+
+            </div>
+
+            <div class="time-box">
+
+                <button
+                    id="timeButton"
+                    class="recent-button"
+                    type="button"
+                    aria-expanded="false"
+                    aria-haspopup="true"
+                    aria-controls="timeDropdown"
+                >
+                    <span aria-hidden="true">⏱️</span>
+                    <span>Tempo total</span>
+                </button>
+
+                <div
+                    id="timeDropdown"
+                    class="recent-dropdown"
+                ></div>
+
+            </div>
+
+            <div class="recent-box">
+
+                <button
+                    id="recentButton"
+                    class="recent-button"
+                    type="button"
+                    aria-expanded="false"
+                    aria-haspopup="true"
+                    aria-controls="recentDropdown"
+                >
+                    <span aria-hidden="true">↻</span>
+                    <span>Ouvidas recentemente</span>
+                </button>
+
+                <div
+                    id="recentDropdown"
+                    class="recent-dropdown"
+                ></div>
+
+            </div>
+
+            <div class="sort-box">
+
+                <label for="sortSelect">
+                    Ordenar sessões
+                </label>
+
+                <select id="sortSelect">
+                    <option value="original">
+                        📄 Ordem original
+                    </option>
+                    <option value="az">
+                        🔤 A → Z
+                    </option>
+                    <option value="za">
+                        🔤 Z → A
+                    </option>
+                </select>
+
+            </div>
+
+        </div>
+
+    </header>
+
+    <main id="radioApp">
+
+        <div class="loading">
+            <div class="loading-icon" aria-hidden="true">📻</div>
+            <p>Carregando suas rádios...</p>
+        </div>
+
+    </main>
+
+    <footer class="player">
+
+        <div class="player-inner">
+
+            <div
+                id="playerExpandArea"
+                class="player-expand-area"
+                title="Abrir player em tela cheia"
+            >
+                <div class="player-station-icon" aria-hidden="true">
+                    🎵
+                </div>
+
+                <div class="player-info">
+
+                    <div class="player-label">
+                        TOCANDO AGORA
+                    </div>
+
+                    <div
+                        id="currentStation"
+                        class="player-station"
+                        aria-live="polite"
+                    >
+                        Nenhuma rádio selecionada
+                    </div>
+
+                    <div
+                        id="playerStatus"
+                        class="player-status"
+                        aria-live="polite"
+                    >
+                        Escolha uma rádio para começar
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="player-controls">
+
+                <button
+                    id="playPauseButton"
+                    class="play-button"
+                    type="button"
+                    aria-label="Reproduzir"
+                    title="Reproduzir"
+                >
+                    ▶
+                </button>
+
+            </div>
+
+            <div class="volume-control">
+
+                <button
+                    id="muteButton"
+                    type="button"
+                    aria-label="Mutar"
+                    title="Mutar"
+                >
+                    🔊
+                </button>
+
+                <input
+                    id="volumeControl"
+                    type="range"
+                    min="0"
+                    max="1"
+                    step="0.01"
+                    value="0.8"
+                    aria-label="Volume"
+                >
+
+                <span
+                    id="volumeValue"
+                    class="volume-value"
+                >
+                    80
+                </span>
+
+            </div>
+
+        </div>
+
+    </footer>
+
+    <!-- MODAL PLAYER EM TELA CHEIA -->
+    <div
+        id="playerModal"
+        class="player-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modalStationName"
+        aria-hidden="true"
+    >
+        <div class="player-modal-inner">
+
+            <div class="modal-top-bar">
+                <div id="modalDateTime" class="modal-datetime"></div>
+
+                <div class="modal-top-actions">
+
+                    <div class="sleep-timer-box">
+                        <button
+                            id="modalSleepButton"
+                            class="modal-icon-btn modal-sleep-btn"
+                            type="button"
+                            aria-expanded="false"
+                            aria-haspopup="true"
+                            aria-controls="sleepTimerDropdown"
+                            aria-label="Temporizador (Sleep Timer)"
+                            title="Temporizador (Sleep Timer)"
+                        >
+                            ⏰
+                        </button>
+
+                        <div
+                            id="sleepTimerDropdown"
+                            class="sleep-timer-dropdown"
+                        >
+                            <div class="sleep-timer-title">Desligar rádio em</div>
+                            <button type="button" class="sleep-timer-option" data-minutes="15">15 minutos</button>
+                            <button type="button" class="sleep-timer-option" data-minutes="30">30 minutos</button>
+                            <button type="button" class="sleep-timer-option" data-minutes="45">45 minutos</button>
+                            <button type="button" class="sleep-timer-option" data-minutes="60">60 minutos</button>
+                            <button
+                                type="button"
+                                id="sleepTimerCancel"
+                                class="sleep-timer-option sleep-timer-cancel"
+                                data-minutes="0"
+                                hidden
+                            >
+                                Desativar temporizador
+                            </button>
+                        </div>
+                    </div>
+
+                    <button
+                        id="modalRandomButton"
+                        class="modal-icon-btn"
+                        type="button"
+                        aria-label="Tocar rádio aleatória"
+                        title="Tocar rádio aleatória"
+                    >
+                        🎲
+                    </button>
+
+                    <button
+                        id="modalThemeButton"
+                        class="modal-icon-btn"
+                        type="button"
+                        aria-label="Mudar tema"
+                        title="Mudar tema"
+                    >
+                        ☀️
+                    </button>
+
+                    <button
+                        id="modalCloseButton"
+                        class="modal-icon-btn modal-close-btn"
+                        type="button"
+                        aria-label="Fechar tela cheia"
+                        title="Fechar tela cheia"
+                    >
+                        ✕
+                    </button>
+                </div>
+            </div>
+
+            <div class="modal-body">
+
+                <div id="modalArtwork" class="modal-artwork" aria-hidden="true">
+                    📻
+                </div>
+
+                <div class="modal-meta">
+                    <div id="modalNameWrapper" class="modal-name-wrapper">
+                        <h2 id="modalStationName" class="modal-station-name">
+                            Nenhuma rádio selecionada
+                        </h2>
+                    </div>
+
+                    <div id="modalStationCategory" class="modal-station-category">
+                        —
+                    </div>
+                </div>
+
+                <div class="modal-actions-row">
+                    <button
+                        id="modalFavoriteButton"
+                        class="modal-favorite-btn"
+                        type="button"
+                        aria-label="Favoritar rádio"
+                        title="Favoritar rádio"
+                    >
+                        ☆
+                    </button>
+
+                    <div id="modalStatus" class="modal-status" aria-live="polite">
+                        Escolha uma rádio para começar
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="modal-controls-bar">
+
+                <div class="modal-transport-controls">
+                    <button
+                        id="modalPrevButton"
+                        class="modal-nav-button"
+                        type="button"
+                        aria-label="Rádio anterior"
+                        title="Rádio anterior"
+                    >
+                        ⏮
+                    </button>
+
+                    <button
+                        id="modalPlayPauseButton"
+                        class="play-button modal-play-button"
+                        type="button"
+                        aria-label="Reproduzir"
+                        title="Reproduzir"
+                    >
+                        ▶
+                    </button>
+
+                    <button
+                        id="modalNextButton"
+                        class="modal-nav-button"
+                        type="button"
+                        aria-label="Próxima rádio"
+                        title="Próxima rádio"
+                    >
+                        ⏭
+                    </button>
+                </div>
+
+                <div class="volume-control modal-volume-control">
+
+                    <button
+                        id="modalMuteButton"
+                        class="modal-mute-btn"
+                        type="button"
+                        aria-label="Mutar"
+                        title="Mutar"
+                    >
+                        🔊
+                    </button>
+
+                    <input
+                        id="modalVolumeControl"
+                        type="range"
+                        min="0"
+                        max="1"
+                        step="0.01"
+                        value="0.8"
+                        aria-label="Volume"
+                    >
+
+                    <span
+                        id="modalVolumeValue"
+                        class="volume-value"
+                    >
+                        80
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <!-- MODAL DE GRUPOS (ADICIONAR RÁDIO A GRUPOS) -->
+    <div
+        id="groupAssignModal"
+        class="group-modal-overlay"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="groupAssignTitle"
+        aria-hidden="true"
+    >
+        <div class="group-modal">
+            <div class="group-modal-header">
+                <div>
+                    <h3 id="groupAssignTitle" class="group-modal-title">Adicionar a grupos</h3>
+                    <p id="groupAssignRadioName" class="group-modal-subtitle"></p>
+                </div>
+
+                <button
+                    id="groupAssignClose"
+                    class="modal-icon-btn group-modal-close"
+                    type="button"
+                    aria-label="Fechar"
+                    title="Fechar"
+                >
+                    ✕
+                </button>
+            </div>
+
+            <div id="groupAssignList" class="group-assign-list"></div>
+
+            <form id="groupQuickCreateForm" class="group-quick-create">
+                <input
+                    id="groupQuickCreateInput"
+                    type="text"
+                    placeholder="Novo grupo (ex: Sertanejo)..."
+                    maxlength="40"
+                    autocomplete="off"
+                >
+                <button type="submit" class="group-primary-btn">
+                    Criar grupo
+                </button>
+            </form>
+            <p id="groupQuickCreateError" class="group-dialog-error" hidden></p>
+        </div>
+    </div>
+
+    <!-- MODAL DE DIÁLOGO DE GRUPOS (CRIAR / RENOMEAR / APAGAR) -->
+    <div
+        id="groupDialogModal"
+        class="group-modal-overlay"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="groupDialogTitle"
+        aria-hidden="true"
+    >
+        <div class="group-modal">
+            <div class="group-modal-header">
+                <h3 id="groupDialogTitle" class="group-modal-title">Criar grupo</h3>
+
+                <button
+                    id="groupDialogClose"
+                    class="modal-icon-btn group-modal-close"
+                    type="button"
+                    aria-label="Fechar"
+                    title="Fechar"
+                >
+                    ✕
+                </button>
+            </div>
+
+            <form id="groupDialogForm" class="group-dialog-form" novalidate>
+                <p id="groupDialogMessage" class="group-dialog-message" hidden></p>
+
+                <input
+                    id="groupDialogInput"
+                    class="group-dialog-input"
+                    type="text"
+                    placeholder="Ex: Sertanejo, Caminhada..."
+                    maxlength="40"
+                    autocomplete="off"
+                >
+
+                <p id="groupDialogError" class="group-dialog-error" hidden></p>
+
+                <div class="group-dialog-actions">
+                    <button
+                        id="groupDialogCancel"
+                        type="button"
+                        class="group-secondary-btn"
+                    >
+                        Cancelar
+                    </button>
+
+                    <button
+                        id="groupDialogConfirm"
+                        type="submit"
+                        class="group-primary-btn"
+                    >
+                        Criar grupo
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <audio
+        id="audioPlayer"
+        preload="none"
+    ></audio>
+
+</body>
+</html>
